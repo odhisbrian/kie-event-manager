@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#003580" />
+  <meta name="description" content="KIE Event Manager — World MSME Day Delegate Validation System" />
+  <title>KIE Event Manager v1.0</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <!-- SignaturePad -->
+  <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+
+  <!-- App Styles -->
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/mobile.css" />
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════
+       TOAST NOTIFICATIONS
+  ══════════════════════════════════════════ -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- ══════════════════════════════════════════
+       GLOBAL LOADER
+  ══════════════════════════════════════════ -->
+  <div id="global-loader" class="loader-overlay hidden" role="status" aria-label="Loading">
+    <div class="loader-card">
+      <div class="spinner"></div>
+      <p id="loader-message">Please wait…</p>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SCREEN 1 — LOGIN
+  ══════════════════════════════════════════ -->
+  <div id="screen-login" class="screen active">
+    <div class="login-wrapper">
+      <div class="login-card">
+        <div class="login-header">
+          <img src="assets/logo.png" alt="KIE Logo" class="logo" onerror="this.style.display='none'" />
+          <h1 class="app-title">KIE Event Manager</h1>
+          <p class="app-subtitle">World MSME Day &mdash; Delegate Validation System</p>
+          <div class="event-badge">
+            <i class="fa-solid fa-calendar-check"></i>
+            <span id="event-name-label">World MSME Day 2026</span>
+          </div>
+        </div>
+
+        <form id="login-form" class="login-form" novalidate>
+          <div class="field-group">
+            <label for="officer-name"><i class="fa-solid fa-user-tie"></i> Officer Name</label>
+            <input type="text" id="officer-name" placeholder="Enter your full name"
+                   autocomplete="name" autocapitalize="words" required />
+          </div>
+
+          <div class="field-group">
+            <label for="officer-password"><i class="fa-solid fa-lock"></i> Password</label>
+            <div class="password-wrap">
+              <input type="password" id="officer-password" placeholder="Enter event password"
+                     autocomplete="current-password" required />
+              <button type="button" class="toggle-pass" aria-label="Toggle password visibility"
+                      onclick="app.togglePassword()">
+                <i class="fa-solid fa-eye" id="pass-eye-icon"></i>
+              </button>
+            </div>
+          </div>
+
+          <div id="login-error" class="error-box hidden">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span id="login-error-msg"></span>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-large btn-block" id="login-btn">
+            <i class="fa-solid fa-right-to-bracket"></i> Sign In
+          </button>
+        </form>
+
+        <p class="login-footer">
+          Kenya Industrial Estates &copy; <span id="copyright-year"></span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SCREEN 2 — SEARCH
+  ══════════════════════════════════════════ -->
+  <div id="screen-search" class="screen hidden">
+    <header class="app-header">
+      <div class="header-left">
+        <img src="assets/logo.png" alt="KIE" class="header-logo" onerror="this.style.display='none'" />
+        <div>
+          <span class="header-title">KIE Event Manager</span>
+          <span class="header-sub" id="header-event-name">World MSME Day 2026</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <button class="btn-icon" onclick="app.goToDashboard()" title="Dashboard"
+                aria-label="Dashboard">
+          <i class="fa-solid fa-chart-bar"></i>
+        </button>
+        <button class="btn-icon" onclick="app.logout()" title="Logout"
+                aria-label="Logout">
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
+      </div>
+    </header>
+
+    <main class="screen-body">
+      <div class="officer-strip">
+        <i class="fa-solid fa-circle-user"></i>
+        <span>Officer: <strong id="officer-display"></strong></span>
+      </div>
+
+      <div class="card search-card">
+        <div class="card-icon-header">
+          <div class="icon-circle blue">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </div>
+          <h2>Search Delegate</h2>
+        </div>
+
+        <p class="card-hint">Enter the delegate&apos;s registered mobile number to begin.</p>
+
+        <div class="search-input-wrap">
+          <span class="search-prefix">
+            <i class="fa-solid fa-phone"></i> +254
+          </span>
+          <input type="tel" id="phone-input"
+                 placeholder="7XX XXX XXX"
+                 maxlength="10"
+                 inputmode="numeric"
+                 pattern="[0-9]*"
+                 aria-label="Mobile number" />
+        </div>
+
+        <div id="search-error" class="error-box hidden">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <span id="search-error-msg"></span>
+        </div>
+
+        <button id="search-btn" class="btn btn-primary btn-large btn-block"
+                onclick="search.performSearch()">
+          <i class="fa-solid fa-magnifying-glass"></i> Search
+        </button>
+      </div>
+
+      <div id="search-stats" class="stats-strip hidden">
+        <div class="stat-chip">
+          <i class="fa-solid fa-users"></i>
+          <span id="stat-checked-in">–</span>
+          <small>Checked In</small>
+        </div>
+        <div class="stat-chip">
+          <i class="fa-solid fa-money-bill-wave"></i>
+          <span id="stat-paid">–</span>
+          <small>Reimbursed</small>
+        </div>
+        <div class="stat-chip">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span id="stat-duplicates">–</span>
+          <small>Blocked</small>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SCREEN 3 — DELEGATE DETAILS
+  ══════════════════════════════════════════ -->
+  <div id="screen-delegate" class="screen hidden">
+    <header class="app-header">
+      <button class="btn-icon" onclick="app.goTo('screen-search')" aria-label="Back">
+        <i class="fa-solid fa-arrow-left"></i>
+      </button>
+      <span class="header-title">Verify Identity</span>
+      <div style="width:40px"></div>
+    </header>
+
+    <main class="screen-body">
+      <div class="card">
+        <div class="card-icon-header">
+          <div class="icon-circle green">
+            <i class="fa-solid fa-user-check"></i>
+          </div>
+          <h2>Delegate Found</h2>
+        </div>
+
+        <div class="delegate-profile">
+          <div class="avatar-circle">
+            <i class="fa-solid fa-user" id="delegate-avatar-icon"></i>
+          </div>
+
+          <div class="delegate-details">
+            <div class="detail-row">
+              <i class="fa-solid fa-id-card"></i>
+              <div>
+                <small>Full Name</small>
+                <strong id="delegate-name"></strong>
+              </div>
+            </div>
+            <div class="detail-row">
+              <i class="fa-solid fa-phone"></i>
+              <div>
+                <small>Mobile</small>
+                <strong id="delegate-phone"></strong>
+              </div>
+            </div>
+            <div class="detail-row">
+              <i class="fa-solid fa-briefcase"></i>
+              <div>
+                <small>Business / Enterprise</small>
+                <strong id="delegate-business"></strong>
+              </div>
+            </div>
+            <div class="detail-row">
+              <i class="fa-solid fa-map-marker-alt"></i>
+              <div>
+                <small>County</small>
+                <strong id="delegate-county"></strong>
+              </div>
+            </div>
+            <div class="detail-row">
+              <i class="fa-solid fa-industry"></i>
+              <div>
+                <small>Sector</small>
+                <strong id="delegate-sector"></strong>
+              </div>
+            </div>
+            <div class="detail-row">
+              <i class="fa-solid fa-tag"></i>
+              <div>
+                <small>Enterprise Category</small>
+                <strong id="delegate-category"></strong>
+              </div>
+            </div>
+            <div class="detail-row">
+              <i class="fa-solid fa-fingerprint"></i>
+              <div>
+                <small>Delegate ID</small>
+                <strong id="delegate-uid"></strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="confirm-question">
+          <i class="fa-solid fa-circle-question"></i>
+          <p>Is this the correct delegate standing in front of you?</p>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-outline btn-large" onclick="app.goTo('screen-search')">
+            <i class="fa-solid fa-xmark"></i> No, Search Again
+          </button>
+          <button class="btn btn-success btn-large" onclick="app.proceedToNationalID()">
+            <i class="fa-solid fa-check"></i> Yes, Proceed
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SCREEN 4 — NATIONAL ID
+  ══════════════════════════════════════════ -->
+  <div id="screen-nationalid" class="screen hidden">
+    <header class="app-header">
+      <button class="btn-icon" onclick="app.goTo('screen-delegate')" aria-label="Back">
+        <i class="fa-solid fa-arrow-left"></i>
+      </button>
+      <span class="header-title">National ID</span>
+      <div style="width:40px"></div>
+    </header>
+
+    <main class="screen-body">
+      <div class="card">
+        <div class="card-icon-header">
+          <div class="icon-circle orange">
+            <i class="fa-solid fa-id-card-clip"></i>
+          </div>
+          <h2>Enter National ID</h2>
+        </div>
+
+        <p class="card-hint">
+          Ask the delegate for their National ID card.
+          Enter the ID number exactly as it appears.
+        </p>
+
+        <div class="delegate-mini-bar">
+          <i class="fa-solid fa-user-circle"></i>
+          <span id="nid-delegate-name"></span>
+        </div>
+
+        <div class="field-group">
+          <label for="national-id-input">
+            <i class="fa-solid fa-id-card-clip"></i> National ID Number
+          </label>
+          <input type="text" id="national-id-input"
+                 placeholder="e.g. 12345678"
+                 inputmode="numeric"
+                 maxlength="10"
+                 pattern="[0-9]*"
+                 aria-label="National ID number" />
+        </div>
+
+        <!-- Duplicate Warning -->
+        <div id="nid-duplicate-warning" class="alert alert-danger hidden">
+          <div class="alert-header">
+            <i class="fa-solid fa-ban"></i>
+            <strong>Duplicate Detected — Reimbursement Blocked</strong>
+          </div>
+          <p>This National ID has already been used to claim reimbursement.</p>
+          <div class="duplicate-details">
+            <div class="dup-row">
+              <span>Officer:</span> <strong id="dup-officer"></strong>
+            </div>
+            <div class="dup-row">
+              <span>Timestamp:</span> <strong id="dup-timestamp"></strong>
+            </div>
+            <div class="dup-row">
+              <span>Transaction ID:</span> <strong id="dup-txn"></strong>
+            </div>
+          </div>
+          <p class="alert-note">
+            <i class="fa-solid fa-shield-halved"></i>
+            Do NOT process this delegate. Report to supervisor if necessary.
+          </p>
+        </div>
+
+        <div id="nid-error" class="error-box hidden">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <span id="nid-error-msg"></span>
+        </div>
+
+        <button id="nid-verify-btn" class="btn btn-primary btn-large btn-block"
+                onclick="nationalId.verifyNationalID()">
+          <i class="fa-solid fa-shield-check"></i> Verify &amp; Continue
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SCREEN 5 — SIGNATURE
+  ══════════════════════════════════════════ -->
+  <div id="screen-signature" class="screen hidden">
+    <header class="app-header">
+      <button class="btn-icon" onclick="app.goTo('screen-nationalid')" aria-label="Back">
+        <i class="fa-solid fa-arrow-left"></i>
+      </button>
+      <span class="header-title">Digital Signature</span>
+      <div style="width:40px"></div>
+    </header>
+
+    <main class="screen-body">
+      <div class="card">
+        <div class="card-icon-header">
+          <div class="icon-circle purple">
+            <i class="fa-solid fa-pen-nib"></i>
+          </div>
+          <h2>Delegate Signature</h2>
+        </div>
+
+        <p class="card-hint">
+          Hand the device to the delegate. Ask them to sign in the box below.
+        </p>
+
+        <div class="delegate-mini-bar">
+          <i class="fa-solid fa-user-circle"></i>
+          <span id="sig-delegate-name"></span>
+          &nbsp;|&nbsp;
+          <i class="fa-solid fa-id-card-clip"></i>
+          <span id="sig-national-id"></span>
+        </div>
+
+        <div class="signature-container">
+          <canvas id="signature-canvas" aria-label="Signature pad"></canvas>
+          <div class="sig-placeholder" id="sig-placeholder">
+            <i class="fa-solid fa-pen-fancy"></i>
+            <span>Sign here</span>
+          </div>
+        </div>
+
+        <div class="sig-actions">
+          <button class="btn btn-outline" onclick="signature.clearSignature()">
+            <i class="fa-solid fa-eraser"></i> Clear
+          </button>
+          <span class="sig-status" id="sig-status-msg">
+            <i class="fa-solid fa-circle-info"></i> Awaiting signature
+          </span>
+        </div>
+
+        <div id="sig-error" class="error-box hidden">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <span id="sig-error-msg"></span>
+        </div>
+
+        <div class="save-notice">
+          <i class="fa-solid fa-circle-info"></i>
+          Tapping <strong>SAVE</strong> will automatically record attendance and
+          process reimbursement.
+        </div>
+
+        <button id="save-btn" class="btn btn-success btn-large btn-block"
+                onclick="signature.saveRecord()">
+          <i class="fa-solid fa-floppy-disk"></i> SAVE &amp; COMPLETE
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SCREEN 6 — SUCCESS
+  ══════════════════════════════════════════ -->
+  <div id="screen-success" class="screen hidden">
+    <main class="screen-body centered">
+      <div class="success-card">
+        <div class="success-icon">
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <h2>Check-in Complete!</h2>
+        <p class="success-sub">Attendance and reimbursement have been recorded.</p>
+
+        <div class="success-details">
+          <div class="suc-row">
+            <span><i class="fa-solid fa-receipt"></i> Transaction ID</span>
+            <strong id="suc-txn-id"></strong>
+          </div>
+          <div class="suc-row">
+            <span><i class="fa-solid fa-user"></i> Delegate</span>
+            <strong id="suc-name"></strong>
+          </div>
+          <div class="suc-row">
+            <span><i class="fa-solid fa-id-card-clip"></i> National ID</span>
+            <strong id="suc-nid"></strong>
+          </div>
+          <div class="suc-row">
+            <span><i class="fa-solid fa-money-bill-wave"></i> Reimbursement</span>
+            <strong id="suc-amount"></strong>
+          </div>
+          <div class="suc-row">
+            <span><i class="fa-solid fa-clock"></i> Time</span>
+            <strong id="suc-time"></strong>
+          </div>
+          <div class="suc-row">
+            <span><i class="fa-solid fa-user-tie"></i> Officer</span>
+            <strong id="suc-officer"></strong>
+          </div>
+        </div>
+
+        <div class="btn-row vertical">
+          <button class="btn btn-primary btn-large btn-block"
+                  onclick="app.searchNext()">
+            <i class="fa-solid fa-magnifying-glass"></i> Check In Next Delegate
+          </button>
+          <button class="btn btn-outline btn-large btn-block"
+                  onclick="app.goToDashboard()">
+            <i class="fa-solid fa-chart-bar"></i> View Dashboard
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SCREEN 7 — DASHBOARD
+  ══════════════════════════════════════════ -->
+  <div id="screen-dashboard" class="screen hidden">
+    <header class="app-header">
+      <button class="btn-icon" onclick="app.goTo('screen-search')" aria-label="Back">
+        <i class="fa-solid fa-arrow-left"></i>
+      </button>
+      <span class="header-title">Live Dashboard</span>
+      <button class="btn-icon" onclick="dashboard.refresh()" aria-label="Refresh" id="dash-refresh-btn">
+        <i class="fa-solid fa-rotate"></i>
+      </button>
+    </header>
+
+    <main class="screen-body">
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card blue">
+          <div class="kpi-icon"><i class="fa-solid fa-users"></i></div>
+          <div class="kpi-body">
+            <span class="kpi-value" id="kpi-registered">–</span>
+            <span class="kpi-label">Registered</span>
+          </div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-icon"><i class="fa-solid fa-user-check"></i></div>
+          <div class="kpi-body">
+            <span class="kpi-value" id="kpi-checked-in">–</span>
+            <span class="kpi-label">Checked In</span>
+          </div>
+        </div>
+        <div class="kpi-card teal">
+          <div class="kpi-icon"><i class="fa-solid fa-money-bill-wave"></i></div>
+          <div class="kpi-body">
+            <span class="kpi-value" id="kpi-payments">–</span>
+            <span class="kpi-label">Reimbursed</span>
+          </div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="kpi-icon"><i class="fa-solid fa-hourglass-half"></i></div>
+          <div class="kpi-body">
+            <span class="kpi-value" id="kpi-pending">–</span>
+            <span class="kpi-label">Pending</span>
+          </div>
+        </div>
+        <div class="kpi-card red">
+          <div class="kpi-icon"><i class="fa-solid fa-ban"></i></div>
+          <div class="kpi-body">
+            <span class="kpi-value" id="kpi-duplicates">–</span>
+            <span class="kpi-label">Blocked</span>
+          </div>
+        </div>
+        <div class="kpi-card purple">
+          <div class="kpi-icon"><i class="fa-solid fa-percent"></i></div>
+          <div class="kpi-body">
+            <span class="kpi-value" id="kpi-attendance-pct">–</span>
+            <span class="kpi-label">Attendance %</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="chart-card">
+        <h3><i class="fa-solid fa-chart-pie"></i> Check-in Progress</h3>
+        <div class="chart-wrap">
+          <canvas id="chart-checkin"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h3><i class="fa-solid fa-chart-bar"></i> Officer Performance</h3>
+        <div class="chart-wrap">
+          <canvas id="chart-officers"></canvas>
+        </div>
+      </div>
+
+      <!-- Officer Table -->
+      <div class="table-card">
+        <h3><i class="fa-solid fa-table"></i> Officer Leaderboard</h3>
+        <div class="table-responsive">
+          <table class="data-table" id="officer-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Officer</th>
+                <th>Checked In</th>
+                <th>Reimbursed</th>
+              </tr>
+            </thead>
+            <tbody id="officer-table-body">
+              <tr><td colspan="4" class="empty-row">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <p class="dash-updated">
+        <i class="fa-solid fa-clock"></i>
+        Last updated: <span id="dash-updated-time">–</span>
+      </p>
+    </main>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       JS MODULES (order matters)
+  ══════════════════════════════════════════ -->
+  <script src="js/api.js"></script>
+  <script src="js/validation.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/nationalid.js"></script>
+  <script src="js/signature.js"></script>
+  <script src="js/payment.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,157 @@
+/* ═══════════════════════════════════════════════════════════
+   KIE Event Manager v1.0 — Mobile & Responsive Overrides
+   Optimised for Android phones (360px–480px viewport)
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Touch improvements ── */
+* {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+input, textarea, select, button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* ── Small phones ( < 400px ) ── */
+@media (max-width: 400px) {
+  :root {
+    --font-base: 0.95rem;
+    --font-lg:   1.05rem;
+    --font-xl:   1.25rem;
+    --space-md:  12px;
+    --space-lg:  18px;
+  }
+
+  .login-card       { padding: var(--space-lg) var(--space-md); }
+  .app-title        { font-size: 1.5rem; }
+
+  .card             { padding: var(--space-md); }
+  .card-icon-header h2 { font-size: 1.2rem; }
+
+  .icon-circle      { width: 44px; height: 44px; font-size: 1.2rem; }
+
+  .btn-large        { padding: 14px var(--space-lg); font-size: 1rem; }
+
+  .kpi-grid         { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .kpi-value        { font-size: 1.2rem; }
+
+  .success-card     { padding: var(--space-lg) var(--space-md); }
+  .success-icon     { width: 72px; height: 72px; font-size: 2.5rem; }
+  .success-card h2  { font-size: 1.5rem; }
+
+  #signature-canvas { height: 180px; }
+
+  .search-input-wrap input { font-size: 1.25rem; }
+}
+
+/* ── Standard phones ( 400px – 640px ) ── */
+@media (min-width: 400px) and (max-width: 640px) {
+  .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ── Tablets ( ≥ 641px ) ── */
+@media (min-width: 641px) {
+  .screen-body { padding: var(--space-xl); }
+
+  .kpi-grid { grid-template-columns: repeat(3, 1fr); gap: var(--space-md); }
+
+  .kpi-card  { padding: var(--space-lg); }
+  .kpi-value { font-size: 1.75rem; }
+  .kpi-label { font-size: 0.8rem; }
+
+  .login-wrapper { padding: var(--space-2xl); }
+
+  #signature-canvas { height: 260px; }
+
+  .btn-row { flex-wrap: nowrap; }
+
+  .chart-wrap { height: 280px; }
+}
+
+/* ── Desktops ( ≥ 1024px ) ── */
+@media (min-width: 1024px) {
+  .screen-body { padding: var(--space-xl) var(--space-2xl); }
+
+  .kpi-grid { grid-template-columns: repeat(6, 1fr); }
+
+  .app-header {
+    padding: var(--space-sm) var(--space-xl);
+  }
+}
+
+/* ── Landscape phones ── */
+@media (max-height: 500px) and (orientation: landscape) {
+  .login-wrapper {
+    align-items: flex-start;
+    padding-top: var(--space-md);
+  }
+
+  .login-header { margin-bottom: var(--space-md); }
+  .logo         { width: 48px; height: 48px; }
+  .app-title    { font-size: 1.25rem; }
+
+  #signature-canvas { height: 160px; }
+}
+
+/* ── Prevent text resize on iOS rotation ── */
+@media screen and (orientation: landscape) {
+  html { -webkit-text-size-adjust: 100%; }
+}
+
+/* ── Safe-area support (notch phones) ── */
+@supports (padding: env(safe-area-inset-bottom)) {
+  .screen-body {
+    padding-bottom: calc(var(--space-md) + env(safe-area-inset-bottom));
+  }
+  .app-header {
+    padding-top: max(var(--space-sm), env(safe-area-inset-top));
+  }
+}
+
+/* ── High-DPI / Retina signature canvas ── */
+@media (-webkit-min-device-pixel-ratio: 2),
+       (min-resolution: 192dpi) {
+  .signature-container {
+    /* canvas resizes itself via JS — just ensure crisp border */
+    border-width: 1px;
+  }
+}
+
+/* ── Focus-visible for keyboard nav ── */
+:focus-visible {
+  outline: 3px solid var(--c-accent);
+  outline-offset: 2px;
+}
+
+/* ── Reduce motion ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Dark mode support (future) ── */
+@media (prefers-color-scheme: dark) {
+  /* Intentionally left blank — government system defaults to light.
+     Add dark-mode tokens here in a future iteration. */
+}
+
+/* ── Print styles for audit reports ── */
+@media print {
+  .app-header,
+  .btn,
+  #toast-container,
+  #global-loader {
+    display: none !important;
+  }
+
+  body { background: white; }
+
+  .card, .success-card {
+    box-shadow: none;
+    border: 1px solid #ccc;
+  }
+}

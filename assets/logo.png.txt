@@ -1,0 +1,9 @@
+PLACEHOLDER — Replace this file with the official KIE logo.
+
+Filename:  logo.png
+Format:    PNG
+Size:      200x200 pixels recommended
+Background: Transparent
+
+Place the actual logo.png file in this same assets/ directory.
+Delete this .txt file before deploying.
