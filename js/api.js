@@ -19,7 +19,7 @@ const api = (() => {
     GAS_URL: 'https://script.google.com/macros/s/AKfycbx-OCOtJodMbvkKvA4wAFmJIZQsWqoRG7S3lW2O2Nv99euFZ_zN5fuTw6dWexeV584/exec',
 
     /** Reimbursement amount in KES */
-    REIMBURSEMENT_AMOUNT: 100000,
+    REIMBURSEMENT_AMOUNT: 1000,
 
     /** Event display name */
     EVENT_NAME: 'World MSME Day 2026',

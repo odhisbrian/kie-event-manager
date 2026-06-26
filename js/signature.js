@@ -183,6 +183,19 @@ const signature = (() => {
     try {
       /* Step 1: Save attendance */
       const attResult = await api.saveAttendance(attendanceRecord);
+
+      /* Server-side duplicate block */
+      if (!attResult.success && attResult.error === 'DUPLICATE_NATIONAL_ID') {
+        app.hideLoader();
+        _resetSaveBtn();
+        const d = attResult.data || {};
+        validation.showError('sig-error', 'sig-error-msg',
+          `BLOCKED: This National ID was already reimbursed by ${d.officer || 'another officer'} ` +
+          `at ${validation.formatTimestamp(d.timestamp)} — TXN: ${d.transactionId || '—'}`);
+        validation.toast('Duplicate National ID blocked by server!', 'error', 10000);
+        return;
+      }
+
       if (!attResult.success) throw new Error('Attendance: ' + attResult.error);
 
       /* Step 2: Save payment */
